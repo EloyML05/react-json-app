@@ -1,0 +1,34 @@
+.PokemonSerchCard {
+  background-color: #d9c493;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  width: 95%;
+  margin-right: 5px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: start;
+  text-align: center;
+  cursor: pointer;
+  margin-block: 10px;
+  &:hover {
+    transform: scale(1.05);
+  }
+  &:first-of-type {
+    margin-top: 50px;
+  }
+  img{
+    width: 15%;
+  }
+  p{
+    width: 25%;
+  }
+  .types {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+    align-items: center;
+    justify-content: center;
+    width: 60%;
+  }
+}
