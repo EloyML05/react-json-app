@@ -2,7 +2,7 @@ import { MainClient, type NamedAPIResourceList } from 'pokenode-ts';
 const api = new MainClient();
 
 export function getPokemons(pokemonName: string) {
-    return getPokemonMemoized().then((data: NamedAPIResourceList) => data.results.filter((pokemon) => pokemon.name.includes(pokemonName)));
+    return getPokemonMemoized().then((data: NamedAPIResourceList) => data.results.filter((pokemon) => pokemon.name.startsWith(pokemonName)));
 };
 export const getPokemonMemoized = (() => {
     let pokemonCache: NamedAPIResourceList = { results: [], count: 0, next: "", previous: "" };
@@ -20,3 +20,6 @@ export const getPokemonMemoized = (() => {
 export function getPokemon(pokemonName: string) {
     return api.pokemon.getPokemonByName(pokemonName);
 };
+export function getMove(moveName: string) {
+    return api.move.getMoveByName(moveName);
+}

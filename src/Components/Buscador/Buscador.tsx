@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import zod from "zod";
 import type { NamedAPIResource, Pokemon } from "pokenode-ts";
 import PokemonSerchCard from "../PokemonSerchCard/PokemonSerchCard";
+import Card from "../Card/Card";
 
 const pokemonNameSchema = zod.object({
   pokemonName: zod
@@ -63,7 +64,7 @@ const handlePokemonClick = (pokemon: Pokemon) => {
         </div>
         <div>
           {pokeTeam.map((pokemon) => (
-            <PokemonSerchCard pokemonName={pokemon.name}  onClick={() => handlePokemonClick} />
+            <Card pokemon={pokemon}  />
           ))}
         </div>
       </div>
