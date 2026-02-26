@@ -55,3 +55,12 @@
     border-radius: 10px;
   }
 }
+.pokeTeam {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}

@@ -62,7 +62,7 @@ const handlePokemonClick = (pokemon: Pokemon) => {
             />
           ))}
         </div>
-        <div>
+        <div className="pokeTeam">
           {pokeTeam.map((pokemon) => (
             <Card pokemon={pokemon}  />
           ))}
