@@ -8,6 +8,7 @@ import zod from "zod";
 import type { NamedAPIResource, Pokemon } from "pokenode-ts";
 import PokemonSerchCard from "../PokemonSerchCard/PokemonSerchCard";
 import Card from "../Card/Card";
+import FormError from "../FormError/FormError";
 
 const pokemonNameSchema = zod.object({
   pokemonName: zod
@@ -20,8 +21,9 @@ export function Buscador() {
   const [pokes, setPokes] = useState<NamedAPIResource[]>([]);
   const [pokeTeam, setPokeTeam] = useState<Pokemon[]>([]);
 
-  const { register,resetField  } = useForm({
+  const { register, resetField, formState: { errors } } = useForm({
     resolver: zodResolver(pokemonNameSchema),
+    mode: "onChange",
   });
 
   const searchPokemon = async (value: string) => {
@@ -34,23 +36,29 @@ export function Buscador() {
     setPokes(results);
   };
 const handlePokemonClick = (pokemon: Pokemon) => {
+    if (pokeTeam.length >= 6) return;
     setPokeTeam((pokeTeam) => [...pokeTeam, pokemon]);
     resetField("pokemonName");
     searchPokemon('');
   };
+  const handleRemovePokemon = (index: number) => {
+    setPokeTeam((pokeTeam) => pokeTeam.filter((_, i) => i !== index));
+  };
   return (
-    <div className={"Buscador"}>
+    <div className="Buscador">
       <img
         src={PokeBuilderLogo}
         title="PokeBuilderLogo"
         alt="PokeBuilderLogo"
         className="PokeBuilderLogo"></img>
-      <div>
+      <div className="inputContainer">
         <input
           type="text"
-          {...register("pokemonName")}
-          onChange={(e) => searchPokemon(e.target.value)}
+          {...register("pokemonName", {
+            onChange: (e) => searchPokemon(e.target.value),
+          })}
         />
+        <FormError error={errors.pokemonName} />
       </div>
       <div className="resultsContainer">
         <div className="results">
@@ -63,8 +71,8 @@ const handlePokemonClick = (pokemon: Pokemon) => {
           ))}
         </div>
         <div className="pokeTeam">
-          {pokeTeam.map((pokemon) => (
-            <Card pokemon={pokemon}  />
+          {pokeTeam.map((pokemon, index) => (
+            <Card pokemon={pokemon} key={pokemon.name} onRemove={() => handleRemovePokemon(index)} />
           ))}
         </div>
       </div>

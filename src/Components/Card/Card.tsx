@@ -9,6 +9,7 @@ import Pill from "../Pill/Pill";
 export interface CardProps {
   prop?: string;
   pokemon: Pokemon;
+  onRemove?: () => void;
 }
 
 export function Card(props: CardProps) {
@@ -37,8 +38,6 @@ export function Card(props: CardProps) {
 movetypeColors()
 getTypeColors()
   }, [props.pokemon.moves]);
-  console.log(typeColors);
-
   return (
     <div
       className="Card"
@@ -49,12 +48,13 @@ getTypeColors()
             : typeColors[0]?.color,
       }}
     >
+      <button className="croos"><span  onClick={props.onRemove}>X</span></button>
       <div className="info-card">
         <img
         src={props.pokemon.sprites.front_default ?? ""}
         alt={props.pokemon.name}
       />
-      <h1>{props.pokemon.name}</h1>
+      <h2>{props.pokemon.name}</h2>
       
       </div>
       <div className="types-card">
