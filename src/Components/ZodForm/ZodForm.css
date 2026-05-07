@@ -1,55 +1,96 @@
+/* ── Santander Design System ────────────────────────────────────────────
+   Rojo corporativo : #EC0000
+   Rojo oscuro hover: #B20000
+   Gris texto       : #1A1A1A
+   Gris borde       : #767676
+   Gris fondo input : #F4F4F4
+   ─────────────────────────────────────────────────────────────────── */
+
 .zod-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 20px;
   width: 100%;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  color: #1A1A1A;
 }
 
 .zod-form__field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  position: relative;
 }
 
 .zod-form__label {
-  font-size: 14px;
-  font-weight: 600;
-  text-transform: capitalize;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #1A1A1A;
 }
 
 .zod-form__input {
-  height: 40px;
-  font-size: 16px;
-  border-radius: 8px;
-  padding: 4px 10px;
-  border: 1px solid #ccc;
-  background-color: #d9c493;
-  color: black;
+  height: 48px;
+  font-size: 15px;
+  font-family: inherit;
+  border-radius: 0;
+  padding: 0 14px;
+  border: none;
+  border-bottom: 2px solid #767676;
+  background-color: #F4F4F4;
+  color: #1A1A1A;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
   &:focus {
     outline: none;
-    border-color: #ff9900;
-    box-shadow: 0 0 0 2px rgba(255, 153, 0, 0.3);
+    border-bottom-color: #EC0000;
+    background-color: #FFFFFF;
   }
+
+  &:hover:not(:focus) {
+    border-bottom-color: #1A1A1A;
+  }
+}
+
+select.zod-form__input {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23767676' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
 }
 
 .zod-form__submit {
   margin-top: 8px;
-  height: 40px;
-  border-radius: 8px;
-  border: none;
-  background-color: #ff9900;
-  color: white;
-  font-size: 16px;
-  font-weight: 600;
+  height: 48px;
+  border-radius: 0;
+  border: 2px solid #EC0000;
+  background-color: #EC0000;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+
   &:hover {
-    background-color: #e68a00;
+    background-color: #B20000;
+    border-color: #B20000;
+  }
+
+  &:active {
+    background-color: #8A0000;
+    border-color: #8A0000;
   }
 }
 
 .zod-form__textarea {
   height: auto;
   resize: vertical;
-  padding: 8px 10px;
-  line-height: 1.5;
+  padding: 12px 14px;
+  line-height: 1.6;
 }
