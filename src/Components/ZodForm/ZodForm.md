@@ -2,6 +2,8 @@
 
 Componente de formulario que **auto-genera campos y errores** a partir de un schema de Zod.
 
+Los tipos están definidos en [`ZodForm.types.ts`](./ZodForm.types.ts).
+
 ---
 
 ## Props
@@ -11,25 +13,136 @@ Componente de formulario que **auto-genera campos y errores** a partir de un sch
 | `schema` | `z.ZodObject` | ✅ | Schema de Zod. Cada clave se convierte en un campo. |
 | `onSubmit` | `(data: z.infer<T>) => void` | ✅ | Callback ejecutado al enviar con datos válidos. |
 | `submitLabel` | `string` | — | Texto del botón de envío. Default: `"Submit"`. |
-| `fieldOverrides` | `Partial<Record<keyof T, FieldOverride>>` | — | Sobreescribe opciones de campos específicos. |
+| `fieldOverrides` | `Partial<Record<keyof T, FieldOverride>>` | — | Sobreescribe opciones de un campo específico por nombre. |
+| `typeConfig` | `{ text?: TextFieldConfig; number?: NumberFieldConfig; … }` | — | Aplica configuración por defecto a todos los campos de un tipo. |
 
-### `FieldOverride`
+> **Prioridad:** `fieldOverrides` > `typeConfig` > inferencia automática del schema.
+
+---
+
+## Configuración por tipo (`typeConfig`)
+
+Permite definir props por defecto para todos los campos de un tipo sin repetirlas en cada `fieldOverride`.
+
+```tsx
+<ZodForm
+  schema={schema}
+  onSubmit={handleSubmit}
+  typeConfig={{
+    text:     { showIcon: true, iconName: "user" },
+    number:   { placeholder: "0" },
+    textarea: { rows: 6 },
+    date:     { locale: "es-ES", showActionButtons: true },
+    select:   { searchable: true },
+  }}
+/>
+```
+
+---
+
+## Interfaces de configuración de campos
+
+Todas extienden `BaseFieldConfig`. Los tipos están en `ZodForm.types.ts`.
+
+### `BaseFieldConfig` — aplica a todos los tipos
+
+| Prop | Tipo | Descripción |
+|---|---|---|
+| `type` | `FieldInputType` | Fuerza un tipo de input concreto. |
+| `label` | `string` | Texto de la etiqueta. |
+| `disabled` | `boolean` | Deshabilita el campo. |
+| `showLabel` | `boolean` | Muestra u oculta la etiqueta. |
+| `showError` | `boolean` | Muestra u oculta el mensaje de error. |
+| `assistText` | `string` | Texto de ayuda bajo el campo. |
+| `showAssistText` | `boolean` | Muestra u oculta el texto de ayuda. |
+| `hover` | `string` | Tooltip al pasar el cursor. |
+| `errorMSG` | `string` | Mensaje de error personalizado (sobreescribe el de Zod). |
+| `onChange` | `Function` | Handler adicional al cambio de valor. |
+| `value` | `any` | Valor controlado externo. |
+
+### `TextFieldConfig` — `text`, `email`, `password`, `url`
+
+Extiende `BaseFieldConfig` y añade:
+
+| Prop | Tipo | Descripción |
+|---|---|---|
+| `placeholder` | `string` | Texto de placeholder. |
+| `showPlaceholder` | `boolean` | Muestra u oculta el placeholder. |
+| `showIcon` | `boolean` | Muestra un icono en el input. |
+| `iconName` | `string` | Nombre del icono a mostrar. |
+| `readOnlyInput` | `boolean` | Campo de solo lectura. |
+
+### `TextareaFieldConfig` — `textarea`
+
+Extiende `BaseFieldConfig` y añade:
+
+| Prop | Tipo | Descripción |
+|---|---|---|
+| `placeholder` | `string` | Texto de placeholder. |
+| `showPlaceholder` | `boolean` | Muestra u oculta el placeholder. |
+| `rows` | `number` | Número de filas visibles. |
+| `readOnlyInput` | `boolean` | Campo de solo lectura. |
+
+### `NumberFieldConfig` — `number`
+
+Extiende `BaseFieldConfig` y añade:
+
+| Prop | Tipo | Descripción |
+|---|---|---|
+| `placeholder` | `string` | Texto de placeholder. |
+| `min` | `number` | Valor mínimo (sobreescribe el del schema). |
+| `max` | `number` | Valor máximo (sobreescribe el del schema). |
+| `step` | `number` | Incremento del input numérico. |
+| `showIcon` | `boolean` | Muestra un icono en el input. |
+| `iconName` | `string` | Nombre del icono a mostrar. |
+
+### `SelectFieldConfig` — `select`
+
+Extiende `BaseFieldConfig` y añade:
+
+| Prop | Tipo | Descripción |
+|---|---|---|
+| `searchable` | `boolean` | Activa búsqueda dentro del select. |
+| `isCombo` | `boolean` | Modo combobox (input + lista). |
+| `comboLabel` | `string` | Label del combo cuando `isCombo` es `true`. |
+| `size` | `number` | Número de opciones visibles sin scroll. |
+| `mode` | `string` | Modo de selección (`"single"`, `"multiple"`, etc.). |
+
+### `DateFieldConfig` — `date`, `datetime-local`
+
+Extiende `BaseFieldConfig` y añade:
+
+| Prop | Tipo | Descripción |
+|---|---|---|
+| `blockedYears` | `number[]` | Años deshabilitados en el picker. |
+| `blockedMonths` | `number[]` | Meses deshabilitados (0–11). |
+| `blockedDates` | `number[]` | Días del mes deshabilitados. |
+| `scheduleDates` | `string[]` | Fechas marcadas como disponibles (`"YYYY-MM-DD"`). |
+| `locale` | `string` | Locale para el formato de fecha (`"es-ES"`, `"en-US"`, …). |
+| `showActionButtons` | `boolean` | Muestra botones de acción (hoy, limpiar). |
+| `showclearButton` | `boolean` | Muestra botón para limpiar la fecha. |
+| `showWeeK` | `boolean` | Muestra número de semana. |
+| `readOnlyInput` | `boolean` | Campo de solo lectura. |
+
+---
+
+## `FieldOverride`
+
+Tipo unión de todas las configuraciones. Se usa en `fieldOverrides` para sobreescribir un campo concreto por nombre:
 
 ```ts
-interface FieldOverride {
-  type?:        "text" | "number" | "email" | "password" | "checkbox"
-              | "url" | "date" | "datetime-local" | "textarea" | "select";
-  label?:       string;   // texto de la etiqueta
-  placeholder?: string;   // texto de placeholder
-  rows?:        number;   // solo para type="textarea", default 3
-}
+type FieldOverride =
+  | TextFieldConfig
+  | TextareaFieldConfig
+  | NumberFieldConfig
+  | SelectFieldConfig
+  | DateFieldConfig
+  | BaseFieldConfig;
 ```
 
 ---
 
 ## Inferencia automática de tipo de input
-
-El componente deduce el tipo de `<input>` según el tipo Zod del campo:
 
 | Tipo Zod | Input generado |
 |---|---|
@@ -48,8 +161,6 @@ El componente deduce el tipo de `<input>` según el tipo Zod del campo:
 
 ## Constraints automáticos → atributos HTML
 
-Los validadores de Zod se mapean a atributos nativos del `<input>`:
-
 | Validador Zod | Atributo HTML |
 |---|---|
 | `z.string().min(n)` | `minLength={n}` |
@@ -60,8 +171,6 @@ Los validadores de Zod se mapean a atributos nativos del `<input>`:
 ---
 
 ## Label y placeholder con `.describe()`
-
-Usando `.describe("label | placeholder")` en cualquier campo, separando con `|`:
 
 ```ts
 z.string().email().describe("Correo electrónico | tu@ejemplo.com")
@@ -86,32 +195,15 @@ import { z } from "zod";
 import { ZodForm } from "@/Components";
 
 const registroSchema = z.object({
-  // texto con label y placeholder via .describe()
-  nombre: z.string().min(2).max(50).describe("Nombre completo | Ej: Juan García"),
-
-  // detectado como type="email"
-  email: z.string().email().describe("Correo electrónico | tu@email.com"),
-
-  // password requiere override ya que Zod no tiene tipo "password"
-  password: z.string().min(8).describe("Contraseña"),
-
-  // type="number" con min/max mapeados a atributos HTML
-  edad: z.number().min(18).max(99).describe("Edad"),
-
-  // z.enum → <select> automático
-  rol: z.enum(["admin", "editor", "lector"]).describe("Rol"),
-
-  // type="url" detectado por .url()
-  sitioWeb: z.string().url().optional().describe("Sitio web | https://misite.com"),
-
-  // type="date" por z.iso.date()
+  nombre:          z.string().min(2).max(50).describe("Nombre completo | Ej: Juan García"),
+  email:           z.string().email().describe("Correo electrónico | tu@email.com"),
+  password:        z.string().min(8).describe("Contraseña"),
+  edad:            z.number().min(18).max(99).describe("Edad"),
+  rol:             z.enum(["admin", "editor", "lector"]).describe("Rol"),
+  sitioWeb:        z.string().url().optional().describe("Sitio web | https://misite.com"),
   fechaNacimiento: z.iso.date().describe("Fecha de nacimiento"),
-
-  // z.boolean → <input type="checkbox">
-  aceptaTerminos: z.boolean().describe("Acepto los términos y condiciones"),
-
-  // texto largo → textarea via fieldOverrides
-  bio: z.string().max(300).optional().describe("Biografía"),
+  aceptaTerminos:  z.boolean().describe("Acepto los términos y condiciones"),
+  bio:             z.string().max(300).optional().describe("Biografía"),
 });
 
 export function PaginaRegistro() {
@@ -124,11 +216,17 @@ export function PaginaRegistro() {
       schema={registroSchema}
       onSubmit={handleSubmit}
       submitLabel="Crear cuenta"
+      typeConfig={{
+        text:   { showIcon: true },
+        date:   { locale: "es-ES", showActionButtons: true },
+        select: { searchable: true },
+      }}
       fieldOverrides={{
         password: { type: "password" },
-        bio: { type: "textarea", rows: 4 },
+        bio:      { type: "textarea", rows: 4 },
+        nombre:   { iconName: "user" },
       }}
     />
   );
 }
-
+```
