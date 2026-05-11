@@ -301,3 +301,89 @@ describe("ZodForm – validación", () => {
     expect(textarea).toHaveAttribute("maxLength", "200");
   });
 });
+
+// ─── defaultValues ────────────────────────────────────────────────────────────
+
+describe("ZodForm – defaultValues", () => {
+  it("pre-rellena un input text con el valor inicial", () => {
+    renderForm(
+      z.object({ name: z.string() }),
+      vi.fn(),
+      { defaultValues: { name: "Juan" } }
+    );
+    expect(screen.getByLabelText(/name/i)).toHaveValue("Juan");
+  });
+
+  it("pre-rellena un input number con el valor inicial", () => {
+    renderForm(
+      z.object({ age: z.number() }),
+      vi.fn(),
+      { defaultValues: { age: 25 } }
+    );
+    expect(screen.getByLabelText(/age/i)).toHaveValue(25);
+  });
+
+  it("pre-marca un checkbox con el valor inicial true", () => {
+    renderForm(
+      z.object({ active: z.boolean() }),
+      vi.fn(),
+      { defaultValues: { active: true } }
+    );
+    expect(screen.getByRole("checkbox", { name: /active/i })).toBeChecked();
+  });
+
+  it("envía el defaultValue cuando no se modifica el campo", async () => {
+    const onSubmit = vi.fn();
+    renderForm(
+      z.object({ name: z.string().min(1) }),
+      onSubmit,
+      { defaultValues: { name: "Juan" } }
+    );
+    await act(async () => {
+      fireEvent.submit(screen.getByRole("button", { name: /submit/i }).closest("form")!);
+    });
+    expect(onSubmit).toHaveBeenCalledWith({ name: "Juan" }, expect.anything());
+  });
+
+  it("pre-rellena varios campos a la vez", () => {
+    renderForm(
+      z.object({ first: z.string(), last: z.string() }),
+      vi.fn(),
+      { defaultValues: { first: "Ana", last: "García" } }
+    );
+    expect(screen.getByLabelText(/first/i)).toHaveValue("Ana");
+    expect(screen.getByLabelText(/last/i)).toHaveValue("García");
+  });
+});
+
+// ─── layout ───────────────────────────────────────────────────────────────────
+
+describe("ZodForm – layout", () => {
+  it("sin layout aplica grid de 1 columna por defecto", () => {
+    renderForm(z.object({ name: z.string() }));
+    const div = screen.getByLabelText(/name/i).closest("div.grid");
+    expect(div).toHaveClass("grid-cols-1");
+  });
+
+  it("layout='1col' aplica grid-cols-1", () => {
+    renderForm(z.object({ name: z.string() }), vi.fn(), { layout: "1col" });
+    const div = screen.getByLabelText(/name/i).closest("div.grid");
+    expect(div).toHaveClass("grid-cols-1");
+  });
+
+  it("layout='2col' aplica grid-cols-2", () => {
+    renderForm(z.object({ name: z.string() }), vi.fn(), { layout: "2col" });
+    const div = screen.getByLabelText(/name/i).closest("div.grid");
+    expect(div).toHaveClass("grid-cols-2");
+  });
+
+  it("layout custom se aplica como clase directa", () => {
+    renderForm(
+      z.object({ name: z.string() }),
+      vi.fn(),
+      { layout: "grid grid-cols-3 gap-8" }
+    );
+    const div = screen.getByLabelText(/name/i).closest("div.grid");
+    expect(div).toHaveClass("grid-cols-3", "gap-8");
+  });
+});

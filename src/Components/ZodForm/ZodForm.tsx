@@ -19,6 +19,7 @@ import type {
   ZodCheck,
   StringConstraints,
   NumberConstraints,
+  FormLayout,
 } from "./ZodForm.types";
 
 function unwrapType(type: z.ZodTypeAny): z.ZodTypeAny {
@@ -91,10 +92,22 @@ function inferInputType(zodType: z.ZodTypeAny): FieldInputType {
   return "text";
 }
 
+const LAYOUT_CLASS: Record<string, string> = {
+  "1col": "grid grid-cols-1 gap-4",
+  "2col": "grid grid-cols-2 gap-4",
+};
+
+function resolveLayout(layout?: FormLayout): string {
+  if (!layout) return "grid grid-cols-1 gap-4";
+  return LAYOUT_CLASS[layout] ?? layout;
+}
+
 export function ZodForm<T extends AnyZodObject>({
   schema,
   onSubmit,
   submitLabel = "Submit",
+  defaultValues,
+  layout,
   fieldOverrides = {},
 }: ZodFormProps<T>) {
   const {
@@ -103,12 +116,16 @@ export function ZodForm<T extends AnyZodObject>({
     formState: { errors },
   } = useForm<z.infer<T>>({
     resolver: zodResolver(schema) as Resolver<z.infer<T>>,
+    defaultValues: defaultValues as never,
   });
 
   const fields = Object.entries(schema.shape) as [string, z.ZodTypeAny][];
 
+  const fieldsClass = resolveLayout(layout);
+
   return (
     <form className="zod-form" onSubmit={handleSubmit(onSubmit as never)}>
+      <div className={fieldsClass}>
       {fields.map(([name, zodType]) => {
         const inner = unwrapType(zodType);
         const override =
@@ -212,6 +229,7 @@ export function ZodForm<T extends AnyZodObject>({
           />
         );
       })}
+      </div>
       <button type="submit" className="zod-form__submit">
         {submitLabel}
       </button>

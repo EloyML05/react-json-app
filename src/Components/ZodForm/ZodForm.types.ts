@@ -104,10 +104,14 @@ export type FieldOverride =
   | DateFieldConfig
   | BaseFieldConfig;
 
+export type FormLayout = "1col" | "2col" | (string & {});
+
 export interface ZodFormProps<T extends AnyZodObject> {
   schema: T;
   onSubmit: (data: z.infer<T>) => void;
   submitLabel?: string;
+  defaultValues?: Partial<z.infer<T>>;
+  layout?: FormLayout;
   fieldOverrides?: Partial<Record<keyof z.infer<T> & string, FieldOverride>>;
   typeConfig?: {
     text?: TextFieldConfig;

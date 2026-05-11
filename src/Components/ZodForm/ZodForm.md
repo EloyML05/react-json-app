@@ -13,10 +13,47 @@ Los tipos están definidos en [`ZodForm.types.ts`](./ZodForm.types.ts).
 | `schema` | `z.ZodObject` | ✅ | Schema de Zod. Cada clave se convierte en un campo. |
 | `onSubmit` | `(data: z.infer<T>) => void` | ✅ | Callback ejecutado al enviar con datos válidos. |
 | `submitLabel` | `string` | — | Texto del botón de envío. Default: `"Submit"`. |
+| `defaultValues` | `Partial<z.infer<T>>` | — | Valores iniciales para los campos del formulario. |
+| `layout` | `FormLayout` | — | Disposición del grid. Default: `"1col"`. |
 | `fieldOverrides` | `Partial<Record<keyof T, FieldOverride>>` | — | Sobreescribe opciones de un campo específico por nombre. |
 | `typeConfig` | `{ text?: TextFieldConfig; number?: NumberFieldConfig; … }` | — | Aplica configuración por defecto a todos los campos de un tipo. |
 
 > **Prioridad:** `fieldOverrides` > `typeConfig` > inferencia automática del schema.
+
+---
+
+## Layout del formulario (`layout`)
+
+Controla la disposición de los campos mediante un grid de Tailwind.
+
+| Valor | Clase aplicada | Descripción |
+|---|---|---|
+| `"1col"` *(default)* | `grid grid-cols-1 gap-4` | Una columna. |
+| `"2col"` | `grid grid-cols-2 gap-4` | Dos columnas. |
+| Clase custom | se aplica directamente | Cualquier clase Tailwind válida. |
+
+```tsx
+<ZodForm schema={schema} onSubmit={fn} layout="2col" />
+<ZodForm schema={schema} onSubmit={fn} layout="grid grid-cols-3 gap-6" />
+```
+
+---
+
+## Valores iniciales (`defaultValues`)
+
+Pre-rellena los campos del formulario. Acepta un objeto parcial con las claves del schema.
+
+```tsx
+<ZodForm
+  schema={registroSchema}
+  onSubmit={fn}
+  defaultValues={{
+    nombre: "Juan García",
+    edad: 25,
+    rol: "editor",
+  }}
+/>
+```
 
 ---
 
@@ -202,20 +239,25 @@ const registroSchema = z.object({
   rol:             z.enum(["admin", "editor", "lector"]).describe("Rol"),
   sitioWeb:        z.string().url().optional().describe("Sitio web | https://misite.com"),
   fechaNacimiento: z.iso.date().describe("Fecha de nacimiento"),
-  aceptaTerminos:  z.boolean().describe("Acepto los términos y condiciones"),
+  aceptaTerminos:  z.boolean().default(false).describe("Acepto los términos y condiciones"),
   bio:             z.string().max(300).optional().describe("Biografía"),
 });
 
 export function PaginaRegistro() {
-  const handleSubmit = (data: typeof registroSchema._type) => {
-    console.log("Datos enviados:", data);
-  };
-
   return (
     <ZodForm
       schema={registroSchema}
-      onSubmit={handleSubmit}
+      onSubmit={(data) => console.log(data)}
       submitLabel="Crear cuenta"
+      layout="2col"
+      defaultValues={{
+        nombre: "Juan García",
+        email: "juan@ejemplo.com",
+        edad: 25,
+        rol: "editor",
+        sitioWeb: "https://juangarcia.dev",
+        aceptaTerminos: false,
+      }}
       typeConfig={{
         text:   { showIcon: true },
         date:   { locale: "es-ES", showActionButtons: true },
